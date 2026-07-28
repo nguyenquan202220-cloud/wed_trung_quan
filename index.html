@@ -1,0 +1,115 @@
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/router";
+import { motion } from "framer-motion";
+import { login } from "@/utils/auth";
+import { useBeep } from "@/hooks/useBeep";
+
+export default function Login() {
+  const router = useRouter();
+  const beep = useBeep();
+  const [maHoSo, setMaHoSo] = useState("");
+  const [matKhau, setMatKhau] = useState("");
+  const [error, setError] = useState("");
+  const [shake, setShake] = useState(false);
+  const [checking, setChecking] = useState(false);
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    beep("confirm");
+    setChecking(true);
+    setError("");
+    setTimeout(() => {
+      const ok = login(maHoSo, matKhau);
+      if (ok) {
+        router.push("/dashboard");
+      } else {
+        beep("error");
+        setError("SAI MÃ HỒ SƠ HOẶC MẬT KHẨU. VUI LÒNG THỬ LẠI.");
+        setShake(true);
+        setChecking(false);
+        setTimeout(() => setShake(false), 400);
+      }
+    }, 550);
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{
+          opacity: 1,
+          scale: 1,
+          x: shake ? [0, -8, 8, -6, 6, 0] : 0,
+        }}
+        transition={{ duration: shake ? 0.4 : 0.25 }}
+        className="xp-window w-full max-w-sm"
+      >
+        <div className="xp-titlebar px-3 py-2 flex items-center gap-2">
+          <span>🔐</span>
+          <span className="text-xs sm:text-sm text-crt-text">
+            ĐĂNG NHẬP HỆ THỐNG
+          </span>
+        </div>
+        <div className="bg-[#0b1622] p-5 sm:p-6">
+          <div className="text-center mb-5">
+            <p className="text-phosphor-green text-glow text-sm tracking-widest">
+              PA-2003 ARCHIVE SYSTEM
+            </p>
+            <p className="text-crt-fog text-[10px] mt-1">
+              Chỉ dành cho cán bộ được cấp quyền truy cập
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-[11px] text-crt-fog mb-1 tracking-wide">
+                MÃ HỒ SƠ
+              </label>
+              <input
+                autoFocus
+                value={maHoSo}
+                onChange={(e) => setMaHoSo(e.target.value)}
+                onKeyDown={() => beep("type")}
+                placeholder="VD: CA-2003-TAN"
+                className="w-full bg-crt-black border border-crt-steel2 focus:border-phosphor-green outline-none px-3 py-2 text-sm text-crt-text placeholder:text-crt-steel2 tracking-wide"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-crt-fog mb-1 tracking-wide">
+                MẬT KHẨU
+              </label>
+              <input
+                type="password"
+                value={matKhau}
+                onChange={(e) => setMatKhau(e.target.value)}
+                onKeyDown={() => beep("type")}
+                placeholder="••••••••"
+                className="w-full bg-crt-black border border-crt-steel2 focus:border-phosphor-green outline-none px-3 py-2 text-sm text-crt-text placeholder:text-crt-steel2 tracking-wide"
+              />
+            </div>
+
+            {error && (
+              <div className="border border-alert-red bg-alert-dim/40 text-alert-red text-[11px] px-3 py-2 tracking-wide">
+                ⚠ {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={checking}
+              className="xp-btn w-full py-2 text-sm text-phosphor-green tracking-widest disabled:opacity-60"
+            >
+              {checking ? "ĐANG XÁC THỰC..." : "ĐĂNG NHẬP →"}
+            </button>
+          </form>
+
+          <div className="mt-5 pt-4 border-t border-crt-steel text-[10px] text-crt-fog leading-relaxed">
+            <p>GỢI Ý DEMO:</p>
+            <p>Mã hồ sơ: <span className="text-crt-text">CA-2003-TAN</span></p>
+            <p>Mật khẩu: <span className="text-crt-text">minhtan2003</span></p>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
